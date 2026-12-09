@@ -5,12 +5,12 @@
    ========================================================= */
 'use strict';
 
-var VERSION = 'wyq-v31-nav-lens';
+var VERSION = 'wyq-v32-nav-dispersion';
 var CORE = [
   './',
   './index.html',
   './assets/css/home-glass.css?v=4',
-  './assets/js/home-glass.js?v=4',
+  './assets/js/home-glass.js?v=5',
   './assets/icons/apple-touch-icon.png',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',

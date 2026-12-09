@@ -9,7 +9,7 @@ if (nav && main) {
   lens.setAttribute('aria-hidden', 'true');
   const sample = document.createElement('canvas');
   const ink = sample.getContext('2d');
-  const glass = lens.getContext('2d');
+  const glass = lens.getContext('2d', {willReadFrequently: true});
   const margin = 20;
   let frame = 0;
   const selector = 'h1,h2,h3,.ed-feature-image img,.ed-about p';
@@ -34,6 +34,26 @@ if (nav && main) {
       }
     }
   }
+  // Shift red and blue by opposite fractions of a pixel at the two bevels.
+  // Mixing adjacent samples leaves flat colours and the centre unchanged.
+  function disperseRim(top, rows, width, bottom) {
+    const strip = glass.getImageData(0, top, width, rows);
+    const pixels = strip.data;
+    for (let y = 0; y < rows; y++) {
+      const depth = bottom ? rows - 1 - y : y;
+      const mix = 0.82 * (1 - depth / rows) ** 2;
+      const start = y * width * 4;
+      const end = start + (width - 1) * 4;
+      let previousRed = pixels[start];
+      for (let i = start; i <= end; i += 4) {
+        const red = pixels[i];
+        pixels[i] += (previousRed - red) * mix;
+        pixels[i + 2] += (pixels[Math.min(i + 4, end) + 2] - pixels[i + 2]) * mix;
+        previousRed = red;
+      }
+    }
+    glass.putImageData(strip, 0, top);
+  }
   function render() {
     frame = 0;
     if (plain.matches || document.hidden || nav.classList.contains('nav--hidden')) {
@@ -48,7 +68,8 @@ if (nav && main) {
       sample.width = w; sample.height = h + 2 * margin;
       lens.width = w; lens.height = h;
     }
-    ink.clearRect(0, 0, w, sample.height);
+    ink.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--ed-paper').trim();
+    ink.fillRect(0, 0, w, sample.height);
     let painted = false;
     for (const node of main.querySelectorAll(selector)) {
       const r = node.getBoundingClientRect();
@@ -70,11 +91,16 @@ if (nav && main) {
     for (let y = 0; y < h; y++) {
       const side = y < h / 2 ? -1 : 1;
       const depth = Math.min(y, h - 1 - y);
-      const curve = Math.max(0, 1 - depth / 17) ** 2;
-      const shift = side * 15 * curve;
-      const stretch = 1 + .035 * curve;
+      const curve = Math.max(0, 1 - depth / 15) ** 2;
+      const shift = side * 11 * curve;
+      const stretch = 1 + .025 * curve;
       glass.drawImage(sample, 0, margin + y + shift, w, 1,
         w * (1 - stretch) / 2, y, w * stretch, 1);
+    }
+    const rows = Math.min(10, Math.floor(h / 2));
+    if (rows) {
+      disperseRim(0, rows, w, false);
+      disperseRim(h - rows, rows, w, true);
     }
   }
   function schedule() {
