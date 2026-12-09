@@ -1,12 +1,20 @@
-const scene = document.querySelector('.home-glass-scene');
-const plain = matchMedia('(forced-colors: active), (prefers-reduced-transparency: reduce)');
+const nav = document.querySelector('.ed-home .nav');
+const scene = document.createElement('div');
+scene.className = 'nav-glass-scene';
+scene.setAttribute('aria-hidden', 'true');
+const texture = new Image();
+texture.alt = '';
+const pane = document.createElement('div');
+pane.className = 'nav-glass-pane';
+scene.append(texture, pane);
+const plain = matchMedia('(forced-colors: active), (prefers-reduced-transparency: reduce), (prefers-contrast: more)');
 let instance;
 let starting = false;
-let visible = false;
+
 let unavailable = false;
 
 async function syncGlass() {
-  if (!visible || plain.matches || document.hidden) {
+  if (plain.matches || document.hidden) {
     scene.classList.remove('is-rendered');
     if (instance) {
       const context = instance.renderer.gl;
@@ -20,21 +28,24 @@ async function syncGlass() {
   starting = true;
   try {
     const { LiquidGlass } = await import('../vendor/liquidglass/liquidglass-1.0.3.js');
-    await scene.querySelector('img').decode();
-    if (!visible || plain.matches || document.hidden) return;
+    texture.src = new URL('../images/home-tide.webp', import.meta.url).href;
+    await texture.decode();
+    if (plain.matches || document.hidden) return;
+    nav.prepend(scene);
     instance = await LiquidGlass.init({
       root: scene,
-      glassElements: [scene.querySelector('.home-glass-pane')],
+      glassElements: [pane],
       defaults: {
-        cornerRadius: 24, zRadius: 23, refraction: 0.82, blurAmount: 0.055,
+        cornerRadius: 4, zRadius: 12, refraction: 0.82, blurAmount: 0.055,
         chromAberration: 0.045, edgeHighlight: 0.14, specular: 0.14,
         fresnel: 0.9, shadowOpacity: 0.16
       }
     });
     scene.classList.add('is-rendered');
-    if (!visible || plain.matches || document.hidden) syncGlass();
+    if (plain.matches || document.hidden) syncGlass();
   } catch {
     unavailable = true;
+    scene.remove();
     // The CSS material and native links remain available when WebGL is unavailable.
     scene.classList.remove('is-rendered');
   } finally {
@@ -42,11 +53,8 @@ async function syncGlass() {
   }
 }
 
-if (scene && 'IntersectionObserver' in window) {
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    syncGlass();
-  }).observe(scene);
+if (nav) {
   plain.addEventListener('change', syncGlass);
   document.addEventListener('visibilitychange', syncGlass);
+  syncGlass();
 }

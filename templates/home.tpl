@@ -4,10 +4,6 @@
       <canvas class="birthday-fireworks" id="birthdayFireworks" aria-hidden="true"></canvas>
       <div class="ed-wrap">
         <div class="ed-hero" id="defaultHero" aria-hidden="false">
-          <div class="home-glass-scene" aria-hidden="true">
-            <img src="assets/images/home-tide.webp" alt="" width="1440" height="540">
-            <div class="home-glass-pane"></div>
-          </div>
           <div class="ed-hero-copy">
             <h1>记录生活。<br><span>也探索更多。</span></h1>
           </div>
