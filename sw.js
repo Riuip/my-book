@@ -5,10 +5,14 @@
    ========================================================= */
 'use strict';
 
-var VERSION = 'wyq-v27-home-cover';
+var VERSION = 'wyq-v28-home-glass';
 var CORE = [
   './',
   './index.html',
+  './assets/images/home-tide.webp',
+  './assets/css/home-glass.css',
+  './assets/js/home-glass.js',
+  './assets/vendor/liquidglass/liquidglass-1.0.3.js',
   './assets/icons/apple-touch-icon.png',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
