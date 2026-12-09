@@ -1,60 +1,43 @@
+// Chromium can displace a live backdrop. Other engines use the CSS frost.
 const nav = document.querySelector('.ed-home .nav');
-const scene = document.createElement('div');
-scene.className = 'nav-glass-scene';
-scene.setAttribute('aria-hidden', 'true');
-const texture = new Image();
-texture.alt = '';
-const pane = document.createElement('div');
-pane.className = 'nav-glass-pane';
-scene.append(texture, pane);
-const plain = matchMedia('(forced-colors: active), (prefers-reduced-transparency: reduce), (prefers-contrast: more)');
-let instance;
-let starting = false;
+if (nav && /(?:Chrome|Chromium|Edg)\//.test(navigator.userAgent) &&
+    CSS.supports('backdrop-filter', 'url("#nav-refraction")')) {
+  const ns = 'http://www.w3.org/2000/svg';
+  function svgElement(name, attributes) {
+    const node = document.createElementNS(ns, name);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    return node;
+  }
 
-let unavailable = false;
-
-async function syncGlass() {
-  if (plain.matches || document.hidden) {
-    scene.classList.remove('is-rendered');
-    if (instance) {
-      const context = instance.renderer.gl;
-      instance.destroy();
-      context.getExtension('WEBGL_lose_context')?.loseContext();
-      instance = null;
+  // A full-width bar has two horizontal bevels. Neutral channels throughout
+  // the middle leave the page in place; opposite slopes bend the top and bottom.
+  const map = document.createElement('canvas');
+  map.width = 1;
+  map.height = 64;
+  const ctx = map.getContext('2d');
+  if (ctx) {
+    const pixels = ctx.createImageData(1, map.height);
+    for (let y = 0; y < map.height; y++) {
+      const depth = Math.min(y, map.height - 1 - y);
+      const bend = Math.max(0, 1 - depth / 9) ** 2;
+      pixels.data.set([128, 128 + (y < 32 ? 116 : -116) * bend, 128, 255], y * 4);
     }
-    return;
-  }
-  if (starting || instance || unavailable) return;
-  starting = true;
-  try {
-    const { LiquidGlass } = await import('../vendor/liquidglass/liquidglass-1.0.3.js');
-    texture.src = new URL('../images/home-tide.webp', import.meta.url).href;
-    await texture.decode();
-    if (plain.matches || document.hidden) return;
-    nav.prepend(scene);
-    instance = await LiquidGlass.init({
-      root: scene,
-      glassElements: [pane],
-      defaults: {
-        cornerRadius: 4, zRadius: 12, refraction: 0.82, blurAmount: 0.055,
-        chromAberration: 0.045, edgeHighlight: 0.14, specular: 0.14,
-        fresnel: 0.9, shadowOpacity: 0.16
-      }
+    ctx.putImageData(pixels, 0, 0);
+    const svg = svgElement('svg', {width: 0, height: 0, 'aria-hidden': 'true', focusable: 'false'});
+    svg.style.position = 'absolute';
+    const filter = svgElement('filter', {
+      id: 'nav-refraction', x: '0%', y: '0%', width: '100%', height: '100%',
+      'color-interpolation-filters': 'sRGB'
     });
-    scene.classList.add('is-rendered');
-    if (plain.matches || document.hidden) syncGlass();
-  } catch {
-    unavailable = true;
-    scene.remove();
-    // The CSS material and native links remain available when WebGL is unavailable.
-    scene.classList.remove('is-rendered');
-  } finally {
-    starting = false;
+    filter.append(svgElement('feImage', {
+      href: map.toDataURL(), width: '100%', height: '100%',
+      preserveAspectRatio: 'none', result: 'bevel'
+    }), svgElement('feDisplacementMap', {
+      in: 'SourceGraphic', in2: 'bevel', scale: 12,
+      xChannelSelector: 'R', yChannelSelector: 'G'
+    }));
+    svg.append(filter);
+    document.body.append(svg);
+    nav.classList.add('nav--refractive');
   }
-}
-
-if (nav) {
-  plain.addEventListener('change', syncGlass);
-  document.addEventListener('visibilitychange', syncGlass);
-  syncGlass();
 }

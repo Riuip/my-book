@@ -1,5 +1,4 @@
-/* Native backdrop blur samples the scrolling page. The WebGL layer adds the
-   refracted sheen behind the navigation controls. Only its own bounds clip. */
+/* Sample the live page behind the bar. */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   html.edition:root body.ed-home .nav {
     background: rgba(250, 252, 255, .67);
@@ -12,20 +11,15 @@
     box-shadow: inset 0 1px 0 #ffffff24, inset 0 -1px 0 #ffffff15;
   }
 }
-.ed-home .nav-glass-scene {
-  position: absolute; inset: 0; pointer-events: none; overflow: hidden;
-  opacity: 0;
+@media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
+  html.edition:root body.ed-home .nav.nav--refractive {
+    backdrop-filter: url("#nav-refraction") saturate(140%) blur(2px);
+  }
 }
-.ed-home .nav-glass-scene.is-rendered { opacity: .16; }
-[data-theme="dark"] .ed-home .nav-glass-scene.is-rendered { opacity: .24; }
-.nav-glass-scene img { display: block; width: 100%; height: 100%; object-fit: fill; }
-.nav-glass-pane { position: absolute; inset: 0; }
-.ed-home .nav__inner { position: relative; }
 @media (forced-colors: active), (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  html.edition:root body.ed-home .nav {
+  html.edition:root body.ed-home .nav, html.edition:root[data-theme] body.ed-home .nav {
     background: var(--ed-paper); box-shadow: none;
     backdrop-filter: none; -webkit-backdrop-filter: none;
   }
-  .ed-home .nav-glass-scene { display: none; }
 }
 html[data-birthday="active"] .ed-cover { overflow: hidden; }

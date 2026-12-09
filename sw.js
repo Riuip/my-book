@@ -5,14 +5,12 @@
    ========================================================= */
 'use strict';
 
-var VERSION = 'wyq-v29-home-nav-glass';
+var VERSION = 'wyq-v30-clear-nav';
 var CORE = [
   './',
   './index.html',
-  './assets/images/home-tide.webp',
-  './assets/css/home-glass.css?v=2',
-  './assets/js/home-glass.js?v=2',
-  './assets/vendor/liquidglass/liquidglass-1.0.3.js',
+  './assets/css/home-glass.css?v=3',
+  './assets/js/home-glass.js?v=3',
   './assets/icons/apple-touch-icon.png',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
