@@ -41,7 +41,7 @@ if (nav && main) {
     const pixels = strip.data;
     for (let y = 0; y < rows; y++) {
       const depth = bottom ? rows - 1 - y : y;
-      const mix = 0.82 * (1 - depth / rows) ** 2;
+      const mix = 0.96 * (1 - depth / rows) ** 2;
       const start = y * width * 4;
       const end = start + (width - 1) * 4;
       let previousRed = pixels[start];
@@ -81,7 +81,9 @@ if (nav && main) {
         ink.drawImage(node, (node.naturalWidth-sw)/2, (node.naturalHeight-sh)/2,
           sw, sh, r.left, r.top-origin, r.width, r.height);
       } else {
+        ink.globalAlpha = 0.9;
         paintText(node, origin);
+        ink.globalAlpha = 1;
       }
       painted = true;
     }
@@ -91,9 +93,9 @@ if (nav && main) {
     for (let y = 0; y < h; y++) {
       const side = y < h / 2 ? -1 : 1;
       const depth = Math.min(y, h - 1 - y);
-      const curve = Math.max(0, 1 - depth / 15) ** 2;
-      const shift = side * 11 * curve;
-      const stretch = 1 + .025 * curve;
+      const curve = Math.max(0, 1 - depth / 12) ** 2;
+      const shift = side * 7 * curve;
+      const stretch = 1 + .015 * curve;
       glass.drawImage(sample, 0, margin + y + shift, w, 1,
         w * (1 - stretch) / 2, y, w * stretch, 1);
     }
