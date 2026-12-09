@@ -82,11 +82,17 @@
       var p = posts[0];
       feature.href = base + p.url;
       feature.querySelector('h3').textContent = p.title;
-      feature.querySelector('.ed-feature-meta').textContent = '最近一篇 / ' + p.cat + '　' + p.date;
+      var meta = feature.querySelector('.ed-feature-meta');
+      meta.firstElementChild.textContent = '最近一篇 / ' + p.cat;
+      meta.lastElementChild.textContent = p.date;
       var img = feature.querySelector('img');
       var nextImage = base + (p.ogImage || 'assets/og/default.svg');
-      if (img.getAttribute('src') !== nextImage) feature.querySelector('.ed-feature-image small').textContent = '文章封面';
-      img.src = nextImage; img.alt = p.title + '封面';
+      if (img.getAttribute('src') !== nextImage) {
+        img.removeAttribute('srcset');
+        img.src = nextImage;
+        img.alt = p.title + '封面';
+        feature.querySelector('.ed-feature-image small').textContent = '文章封面';
+      }
     }
     var notes = document.getElementById('edNotes');
     if (notes && posts.length) {
@@ -94,9 +100,19 @@
       var list = document.createDocumentFragment();
       selected.forEach(function (post) {
         var link = document.createElement('a'); link.className = 'ed-note'; link.href = base + post.url;
-        var meta = document.createElement('div'); meta.className = 'ed-note-meta'; meta.textContent = post.cat + '　' + post.date;
+        var meta = document.createElement('div'); meta.className = 'ed-note-meta'; var category = document.createElement('span');
+        category.textContent = post.cat;
+        var date = document.createElement('time');
+        date.dateTime = post.date;
+        date.textContent = post.date;
+        meta.append(category, date);
         var heading = document.createElement('h3'); heading.textContent = post.title;
-        var tail = document.createElement('div'); tail.className = 'ed-note-tail'; tail.textContent = (post.tags || []).join(' · ') + '　›';
+        var tail = document.createElement('div'); tail.className = 'ed-note-tail'; var tags = document.createElement('span');
+        tags.textContent = (post.tags || []).join(' · ');
+        var arrow = document.createElement('span');
+        arrow.setAttribute('aria-hidden', 'true');
+        arrow.textContent = '›';
+        tail.append(tags, arrow);
         link.append(meta, heading, tail); list.appendChild(link);
       });
       notes.replaceChildren(list);

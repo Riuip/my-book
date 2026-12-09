@@ -18,12 +18,12 @@
       <div class="ed-section-head"><div><h2 id="journal-title">最近更新</h2></div><a class="ed-text-link" href="archive.html">全部文章 <span>›</span></a></div>
       <div class="ed-reading-grid">
         <a class="ed-feature" id="edFeatured" href="post-008.html">
-          <div class="ed-feature-image"><img src="assets/images/meiah-imax-screen-illustration.png" alt="IMAX 影厅示意图" width="1672" height="941" fetchpriority="high"><small>影厅示意图</small></div>
+          <div class="ed-feature-image"><img src="assets/images/meiah-imax-screen-illustration.png" srcset="assets/images/meiah-imax-screen-illustration-cover.webp 1x" alt="IMAX 影厅示意图" width="1672" height="941" fetchpriority="high"><small>影厅示意图</small></div>
           <div class="ed-feature-copy"><div class="ed-feature-meta"><span>最近一篇 / 影视</span><span>2026.08.02</span></div><h3>广州白云美亚 IMAX：<br>影厅与选座指南</h3><div class="ed-feature-tail"><span>阅读这篇记录</span><b aria-hidden="true">›</b></div></div>
         </a>
         <div class="ed-note-stack" id="edNotes">
-          <a class="ed-note" href="post-007.html"><div class="ed-note-meta"><span>学习笔记</span><span>2026.07.08</span></div><h3>99% 必考知识点汇总 1</h3><div class="ed-note-tail"><span>机械基础 · 复习 · 公式</span><span aria-hidden="true">›</span></div></a>
-          <a class="ed-note" href="post-006.html"><div class="ed-note-meta"><span>技术与工具</span><span>2026.05.15</span></div><h3>AI 提示词收藏：<br>4 套实用 Prompt 模板</h3><div class="ed-note-tail"><span>AI · 提示词 · 工具</span><span aria-hidden="true">›</span></div></a>
+          <a class="ed-note" href="post-007.html"><div class="ed-note-meta"><span>技术</span><span>2026.07.08</span></div><h3>99% 必考知识点汇总 1</h3><div class="ed-note-tail"><span>机械基础 · 复习 · 公式</span><span aria-hidden="true">›</span></div></a>
+          <a class="ed-note" href="post-006.html"><div class="ed-note-meta"><span>技术</span><span>2026.05.15</span></div><h3>AI 提示词收藏：<br>4 套实用 Prompt 模板</h3><div class="ed-note-tail"><span>AI · 提示词 · 工具</span><span aria-hidden="true">›</span></div></a>
         </div>
       </div>
       </div>

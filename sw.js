@@ -5,7 +5,7 @@
    ========================================================= */
 'use strict';
 
-var VERSION = 'wyq-v26-2026-09-16-unified';
+var VERSION = 'wyq-v27-home-cover';
 var CORE = [
   './',
   './index.html',
@@ -17,7 +17,7 @@ var CORE = [
   './assets/css/liquid-glass.css?v=2',
   './assets/css/liquid-optics.css?v=7',
   './assets/css/edition.css?v=7',
-  './assets/js/edition.js?v=5',
+  './assets/js/edition.js?v=6',
   './assets/js/liquid-optics.js?v=5',
   './assets/css/mario.css?v=1',
   './assets/css/prism-wyq.css',
@@ -37,7 +37,7 @@ var CORE = [
   './dna.html',
   './others.html',
   './post-008.html',
-  './assets/images/meiah-imax-screen-illustration.png',
+  './assets/images/meiah-imax-screen-illustration-cover.webp',
   './gradient.html',
   './pomodoro.html',
   './md-card.html',

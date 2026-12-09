@@ -109,7 +109,7 @@ for (const file of pages) {
       return '<!-- reading-layout-start -->\n<div class="ed-reading-layout">\n'+toc+'\n'+body+'\n</div>\n<!-- reading-layout-end -->';
     });
   }
-  for (const [asset,version] of [['edition.css',7],['edition.js',5],['enhancements.js',5],['extras.js',7],['search.js',8],['copy-btn.js',2],['base64.css',3],['base64.js',2]]) {
+  for (const [asset,version] of [['edition.css',7],['edition.js',6],['enhancements.js',5],['extras.js',7],['search.js',8],['copy-btn.js',2],['base64.css',3],['base64.js',2]]) {
     html = html.replace(new RegExp(asset.replace('.', '\\.')+'(?:\\?v=\\d+)?(?=["\\\'])','g'),asset+'?v='+version);
   }
   write(file,html.replace(/[ \t]+$/gm,''));
