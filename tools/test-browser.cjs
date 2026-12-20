@@ -2,6 +2,70 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:8000/';
+
+// Use the actual compositor output. A transparent background alone would also
+// pass with backdrop blur, a tinted overlay, or a non-functional SVG filter.
+async function checkHomeGlass(page) {
+  const nav = page.locator('.ed-home .nav');
+  const lens = nav.locator('.nav-lens');
+  await lens.waitFor();
+  assert.equal(await lens.getAttribute('aria-hidden'), 'true');
+  assert.equal(await lens.evaluate(el => getComputedStyle(el).pointerEvents), 'none');
+
+  // Exclude the controls from both images. Diagonal monochrome stripes make
+  // refraction and RGB separation measurable without relying on installed fonts.
+  const fixture = await page.addStyleTag({content:`
+    .ed-home .nav__inner { visibility: hidden }
+    .ed-home::after {
+      content: ""; position: fixed; inset: 0; z-index: 5000;
+      background: repeating-linear-gradient(135deg, #222 0 7px, #eee 7px 14px);
+    }`});
+  const clip = await nav.boundingBox();
+  const shoot = async () => (await page.screenshot({clip})).toString('base64');
+  const through = await shoot();
+  await nav.evaluate(el => el.style.visibility = 'hidden');
+  const plain = await shoot();
+  await nav.evaluate(el => el.style.removeProperty('visibility'));
+  await fixture.evaluate(el => el.remove());
+
+  const result = await page.evaluate(async ([through, plain]) => {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    async function decode(png) {
+      const img = new Image();
+      img.src = 'data:image/png;base64,' + png;
+      await img.decode();
+      canvas.width = img.width;
+      canvas.height = img.height;
+      ctx.drawImage(img, 0, 0);
+      return ctx.getImageData(0, 0, img.width, img.height).data;
+    }
+    const a = await decode(through), b = await decode(plain);
+    const {width, height} = canvas;
+    let centre = 0, bent = 0, dispersed = 0;
+    for (let y = 0; y < height; y++) {
+      const edge = Math.min(y, height - 1 - y);
+      for (let x = height; x < width - height; x++) {
+        const i = 4 * (y * width + x);
+        const diff = Math.abs(a[i + 1] - b[i + 1]);
+        if (edge >= height * .30 && (diff || a[i] !== b[i] || a[i+2] !== b[i+2])) centre++;
+        if (edge >= 2 && edge < height * .18) {
+          if (diff > 80) bent++;
+          if (Math.abs(a[i] - a[i+2]) > 25) dispersed++;
+        }
+      }
+    }
+    return {centre, bent, dispersed};
+  }, [through, plain]);
+  assert.equal(result.centre, 0, 'glass must preserve every pixel in the clear centre');
+  assert(result.bent > 100, 'missing refraction along the rim');
+  assert(result.dispersed > 100, 'missing chromatic separation along the rim');
+  await page.emulateMedia({contrast:'more'});
+  assert(await lens.isHidden(), 'high contrast must disable the optical layer');
+  assert.equal(await nav.evaluate(el => getComputedStyle(el).backgroundColor === getComputedStyle(document.body).backgroundColor), true);
+  await page.emulateMedia({contrast:null});
+}
+
 (async () => {
   fs.mkdirSync('test-results', { recursive:true });
   const browser = await chromium.launch();
@@ -34,6 +98,7 @@ const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:8000/';
   await page.setViewportSize({width:390,height:844});
   await page.goto(base+'index.html');
   assert.equal(await page.locator('.ed-hero-name,.ed-feature-copy>p,.ed-note>p,.ed-tool-card>p,.ed-pelican figcaption>span').count(),0);
+  await checkHomeGlass(page);
   await page.locator('[data-theme-toggle]').click();
   assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
   await capture('home-dark.png');
@@ -132,5 +197,5 @@ const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:8000/';
   await plain.goto(base+'post-008.html');
   assert(await plain.locator('#toc a').first().isVisible(),'static TOC unavailable without JS');
   await nojs.close(); await browser.close();
-  console.log(`PASS ${files.length*4} page/viewport checks; theme, TOC, search, keyboard, Base64, no-JS reading; no uncaught errors or local 404s`);
+  console.log(`PASS ${files.length*4} page/viewport checks; clear glass, theme, TOC, search, keyboard, Base64, no-JS reading; no uncaught errors or local 404s`);
 })().catch(error=>{console.error(error);process.exit(1);});

@@ -5,12 +5,12 @@
    ========================================================= */
 'use strict';
 
-var VERSION = 'wyq-v33-subtle-nav-type';
+var VERSION = 'wyq-v35-nav-toc';
 var CORE = [
   './',
   './index.html',
-  './assets/css/home-glass.css?v=4',
-  './assets/js/home-glass.js?v=6',
+  './assets/css/home-glass.css?v=5',
+  './assets/js/home-glass.js?v=7',
   './assets/icons/apple-touch-icon.png',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
@@ -24,7 +24,7 @@ var CORE = [
   './assets/css/mario.css?v=1',
   './assets/css/prism-wyq.css',
   './assets/js/main.js?v=19',
-  './assets/js/enhancements.js?v=5',
+  './assets/js/enhancements.js?v=6',
   './assets/js/posts-data.js?v=4',
   './assets/js/extras.js?v=7',
   './assets/js/search.js?v=8',

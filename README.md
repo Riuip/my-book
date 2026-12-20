@@ -35,7 +35,7 @@ python3 -m http.server 8000
 
 GitHub Pages 从 `main` 的根目录发布：[线上网站](https://riuip.github.io/my-book/)。更改共享资源时同步 HTML 引用版本和 `sw.js` 缓存版本。
 
-当前简约版只对顶栏使用 CSS 模糊，并提供实色回退；全站停用 SVG 折射和按钮弹性。
+首页顶栏由 `assets/css/home-glass.css` 和 `assets/js/home-glass.js` 维护。中央完全透明，折射和色散只作用于圆角和边缘。Chromium 直接采样背景，Safari 和 Firefox 用 Canvas 采样标题与封面。开启降低透明度或高对比度时使用实色。其他页面沿用原有导航。
 
 - [简约设计与验收](docs/minimal-design.md)
 - [光学层说明](docs/liquid-optics.md)
