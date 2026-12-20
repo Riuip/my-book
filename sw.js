@@ -5,7 +5,7 @@
    ========================================================= */
 'use strict';
 
-var VERSION = 'wyq-v34-nav-lens';
+var VERSION = 'wyq-v35-nav-toc';
 var CORE = [
   './',
   './index.html',
@@ -24,7 +24,7 @@ var CORE = [
   './assets/css/mario.css?v=1',
   './assets/css/prism-wyq.css',
   './assets/js/main.js?v=19',
-  './assets/js/enhancements.js?v=5',
+  './assets/js/enhancements.js?v=6',
   './assets/js/posts-data.js?v=4',
   './assets/js/extras.js?v=7',
   './assets/js/search.js?v=8',

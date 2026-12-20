@@ -19,6 +19,42 @@
     updateProgress();
   }
 
+  // Enhance the static list so links still work with JavaScript disabled.
+  var toc = document.getElementById('toc');
+  var tocToggle = document.getElementById('toc-toggle');
+  if (toc && tocToggle) {
+    var narrow = matchMedia('(max-width: 900px)');
+    function setCollapsed(collapsed) {
+      toc.classList.toggle('is-collapsed', collapsed);
+      tocToggle.classList.toggle('is-collapsed', collapsed);
+      tocToggle.setAttribute('aria-expanded', String(!collapsed));
+      toc.setAttribute('aria-hidden', String(collapsed));
+      toc.inert = collapsed;
+    }
+    setCollapsed(narrow.matches);
+    narrow.addEventListener('change', function () { setCollapsed(narrow.matches); });
+    tocToggle.addEventListener('click', function () {
+      setCollapsed(!toc.classList.contains('is-collapsed'));
+    });
+    toc.querySelectorAll('a[href^="#"]').forEach(function (link) {
+      link.addEventListener('click', function (event) {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button > 0) return;
+        var hash = link.getAttribute('href');
+        var target = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (!target) return;
+        event.preventDefault();
+        // Finish an opening transition before measuring headings below the list.
+        if (toc.getAnimations) toc.getAnimations().forEach(function (animation) { animation.finish(); });
+        var clearance = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-clearance')) || 88;
+        var top = target.getBoundingClientRect().top + window.pageYOffset - clearance;
+        history.replaceState(history.state, '', hash);
+        if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+        target.focus({ preventScroll: true });
+        window.scrollTo({ top: top, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+      });
+    });
+  }
+
   var backToTop = document.getElementById('back-to-top');
   if (backToTop) {
     function toggleBackToTop() {
