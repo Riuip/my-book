@@ -5,12 +5,13 @@
    ========================================================= */
 'use strict';
 
-var VERSION = 'wyq-v35-nav-toc';
+var VERSION = 'wyq-v36-site-glass';
 var CORE = [
   './',
   './index.html',
-  './assets/css/home-glass.css?v=5',
-  './assets/js/home-glass.js?v=7',
+  './assets/css/site-glass.css?v=1',
+  './assets/js/site-glass.js?v=1',
+  './assets/js/glass-switch.js?v=1',
   './assets/icons/apple-touch-icon.png',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',

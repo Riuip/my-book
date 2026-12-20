@@ -109,9 +109,13 @@ for (const file of pages) {
       return '<!-- reading-layout-start -->\n<div class="ed-reading-layout">\n'+toc+'\n'+body+'\n</div>\n<!-- reading-layout-end -->';
     });
   }
-  for (const [asset,version] of [['edition.css',7],['edition.js',6],['home-glass.css',5],['home-glass.js',7],['enhancements.js',6],['extras.js',7],['search.js',8],['copy-btn.js',2],['base64.css',3],['base64.js',2]]) {
+  for (const [asset,version] of [['edition.css',7],['edition.js',6],['enhancements.js',6],['extras.js',7],['search.js',8],['copy-btn.js',2],['base64.css',3],['base64.js',2]]) {
     html = html.replace(new RegExp(asset.replace('.', '\\.')+'(?:\\?v=\\d+)?(?=["\\\'])','g'),asset+'?v='+version);
   }
+  // Load the same clear glass last, after each tool's local control styles.
+  html = html.replace(/\s*<link rel="stylesheet" href="(?:\.\.\/)?assets\/css\/(?:home|site)-glass\.css[^"]*"\s*\/?>/g,'')
+    .replace(/\s*<script type="module" src="(?:\.\.\/)?assets\/js\/(?:home|site)-glass\.js[^"]*"><\/script>/g,'')
+    .replace(/\s*<\/head>/, `\n  <link rel="stylesheet" href="${prefix}assets/css/site-glass.css?v=1">\n  <script type="module" src="${prefix}assets/js/site-glass.js?v=1"></script>\n</head>`);
   write(file,html.replace(/[ \t]+$/gm,''));
 }
 console.log('Rebuilt the minimal shell for '+pages.length+' pages.');
