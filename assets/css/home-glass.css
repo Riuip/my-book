@@ -1,27 +1,92 @@
-/* Sample the live page behind the bar. */
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+/* The glass only wraps the homepage navigation. Leave the actual nav unclipped
+   for focus rings and the native details menus when JavaScript is off. */
+html.edition:root body.ed-home .nav {
+  --gap: 16px;
+  --top: calc(var(--gap) + env(safe-area-inset-top));
+  top: var(--top);
+  left: calc(var(--gap) + env(safe-area-inset-left));
+  right: calc(var(--gap) + env(safe-area-inset-right));
+  width: auto;
+  max-width: calc(var(--ed-width) + 48px);
+  margin-inline: auto;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 1px 3px #0e14211c, 0 6px 18px -5px #1a2a392a, 0 0 0 .5px #2332501f;
+}
+html.edition:root body.ed-home .nav.nav--hidden {
+  transform: translateY(calc(-100% - var(--top) - 30px));
+}
+html.edition:root:is([data-theme="dark"], [data-birthday="active"]) body.ed-home .nav {
+  box-shadow: 0 1px 4px #0004, 0 6px 22px -5px #0006, 0 0 0 .5px #0006;
+}
+@media (max-width: 720px) {
   html.edition:root body.ed-home .nav {
-    background: rgba(250, 252, 255, .48);
-    -webkit-backdrop-filter: saturate(150%) blur(1px);
-    backdrop-filter: saturate(150%) blur(1px);
-    box-shadow: inset 0 1px 0 #fff9, inset 0 -1px 0 #ffffff70, 0 2px 9px #13283c0c;
-  }
-  html.edition:root[data-theme="dark"] body.ed-home .nav {
-    background: rgba(23, 26, 31, .62);
-    box-shadow: inset 0 1px 0 #ffffff24, inset 0 -1px 0 #ffffff15;
+    --gap: 10px;
+    padding-inline: 16px 8px;
   }
 }
-.ed-home .nav-lens {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  pointer-events: none; opacity: .82; background: var(--ed-paper);
-  -webkit-mask-image: linear-gradient(to bottom, black, #000d 13%, transparent 32%, transparent 68%, #000d 87%, black);
-  mask-image: linear-gradient(to bottom, black, #000d 13%, transparent 32%, transparent 68%, #000d 87%, black);
+
+.ed-home .nav-lens, .ed-home .nav::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
 }
-.ed-home .nav__inner { position: relative; }
-@media (forced-colors: active), (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+.ed-home .nav-lens canvas {
+  width: 100%;
+  height: 100%;
+  vertical-align: top;
+  /* Antialias the sampled rim. The canvas is empty in the middle. */
+  filter: blur(.7px);
+}
+.ed-home .nav::before {
+  content: "";
+  z-index: 1;
+  box-shadow: inset 1.1px .9px .2px #ffffffeb, inset -1px -1px .4px #ffffffbf,
+    inset 0 -2px 4px #334b7135, inset 0 2.25px 4px #0f233b26;
+}
+html:is([data-theme="dark"], [data-birthday="active"]) .ed-home .nav::before {
+  box-shadow: inset 1px 1px .5px #fff8, inset -.75px -1px .6px #ffffff52,
+    inset 0 -.5px 3px #ffffff25;
+}
+
+/* Contrast belongs to the glyphs. Keep the glass between them clear. */
+.ed-home .nav__inner {
+  position: relative;
+  z-index: 2;
+  --halo: var(--ed-paper);
+  --stroke: 3px;
+}
+.ed-home .nav__brand { --stroke: 3.6px; }
+.ed-home .nav__inner [data-ink] { --stroke: 1.75px; }
+.ed-home .nav__inner [data-ink="light"] { --ed-ink: #fff; --halo: #0c0c12de; --accent: #65b5ff; }
+.ed-home .nav__inner [data-ink="dark"] { --ed-ink: #141416; --halo: #ffffffde; --accent: #0067cf; }
+.ed-home .nav__inner :is(.nav__brand span, summary span, .ed-nav-about a) {
+  -webkit-text-stroke: var(--stroke) var(--halo);
+  paint-order: stroke fill;
+  text-shadow: 0 0 2px var(--halo), 0 0 3px var(--halo);
+}
+.ed-home .nav__inner svg {
+  filter: drop-shadow(0 0 .8px var(--halo)) drop-shadow(0 0 .8px var(--halo))
+    drop-shadow(0 0 .8px var(--halo));
+}
+
+@media print, (forced-colors: active), (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   html.edition:root body.ed-home .nav, html.edition:root[data-theme] body.ed-home .nav {
-    background: var(--ed-paper); box-shadow: none;
-    backdrop-filter: none; -webkit-backdrop-filter: none;
+    background: var(--ed-paper);
+    outline: 1px solid var(--ed-line);
+    box-shadow: none;
   }
+  .ed-home .nav-lens, .ed-home .nav::before { display: none; }
+  .ed-home .nav__inner :is(.nav__brand span, summary span, .ed-nav-about a) {
+    -webkit-text-stroke: 0;
+    text-shadow: none;
+  }
+  .ed-home .nav__inner svg { filter: none; }
 }
 html[data-birthday="active"] .ed-cover { overflow: hidden; }
