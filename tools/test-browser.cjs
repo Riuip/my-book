@@ -66,9 +66,55 @@ async function checkHomeGlass(page) {
   await page.emulateMedia({contrast:null});
 }
 
+// Exercise real touch capture transfer from the label to its parent. A mouse
+// drag alone misses the implicit lostpointercapture on touch screens.
+async function checkGlassSwitch(browser) {
+  const page = await browser.newPage({
+    hasTouch:true, isMobile:true, viewport:{width:390,height:844}, serviceWorkers:'block'
+  });
+  await page.route('**/*', route => new URL(route.request().url()).origin === new URL(base).origin ? route.continue() : route.abort());
+  await page.goto(base + 'base64.html');
+  const thumb = page.locator('.b64-modes .glass-thumb');
+  await thumb.waitFor();
+  await page.evaluate(() => {
+    window.modeChanges = [];
+    document.querySelector('.b64-modes').addEventListener('change', e => window.modeChanges.push(e.target.value));
+  });
+  const session = await page.context().newCDPSession(page);
+  const labels = page.locator('.b64-modes label');
+  const first = await labels.first().boundingBox(), last = await labels.last().boundingBox();
+  const y = first.y + first.height / 2;
+  const left = first.x + first.width / 2, right = last.x + last.width / 2;
+  const touch = (type,x) => session.send('Input.dispatchTouchEvent', {type, touchPoints:x == null ? [] : [{x,y}]});
+  await touch('touchStart',left);
+  await touch('touchMove',left + 18);
+  await touch('touchMove',(left + right) / 2);
+  const dragged = await thumb.boundingBox();
+  assert(dragged.width > first.width && dragged.x > first.x, 'thumb should stretch and follow the finger');
+  assert.deepEqual(await page.evaluate(() => window.modeChanges), []);
+  await page.screenshot({path:'test-results/glass-drag.png'});
+  await touch('touchMove',right);
+  await touch('touchEnd');
+  await page.waitForFunction(() => {
+    const a = document.querySelector('.glass-thumb').getBoundingClientRect();
+    const b = document.querySelector('.b64-modes label:last-of-type').getBoundingClientRect();
+    return Math.abs(a.x-b.x)<.5 && Math.abs(a.width-b.width)<.5;
+  });
+  assert.deepEqual(await page.evaluate(() => window.modeChanges), ['decrypt']);
+  await touch('touchStart',right);
+  await touch('touchMove',right - 20);
+  await touch('touchMove',left);
+  await touch('touchCancel');
+  assert.deepEqual(await page.evaluate(() => window.modeChanges), ['decrypt']);
+  await page.locator('[value="decrypt"]').press('ArrowLeft');
+  assert.equal(await page.locator('.b64-modes :checked').inputValue(), 'encrypt');
+  await page.close();
+}
+
 (async () => {
   fs.mkdirSync('test-results', { recursive:true });
   const browser = await chromium.launch();
+  await checkGlassSwitch(browser);
   const context = await browser.newContext({ reducedMotion:'reduce', serviceWorkers:'block' });
   // Test the site's own UI independently from remote comments, fonts and weather APIs.
   await context.route('**/*', route => new URL(route.request().url()).origin === new URL(base).origin ? route.continue() : route.abort());
@@ -85,11 +131,12 @@ async function checkHomeGlass(page) {
   const errors=[], failures=[];
   page.on('pageerror',error=>errors.push(page.url()+': '+error.message));
   page.on('response',response=> { if(response.status()>=400 && response.url().startsWith(base)) failures.push(response.url()+': '+response.status()); });
-  const files=fs.readdirSync('.').filter(f=>f.endsWith('.html'));
+  const files=fs.readdirSync('.').filter(f=>f.endsWith('.html')).concat('tools/image-generator.html');
   for(const width of [320,390,768,1440]) {
     await page.setViewportSize({width,height:900});
     for(const file of files) {
       await page.goto(base+file,{waitUntil:'load'});
+      assert.equal(await page.locator('.nav-lens').count(),1, file+' missing glass navigation');
       const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);
       assert(!overflow,`${file} horizontal overflow at ${width}px`);
       if(['index.html','post-008.html','post-007.html'].includes(file)) await capture(`${file}-${width}.png`);
@@ -130,6 +177,14 @@ async function checkHomeGlass(page) {
   assert.equal(await page.locator('#navSearchBox').getAttribute('aria-hidden'),'true');
   await page.keyboard.press('g'); await page.keyboard.press('t');
   await page.waitForURL('**/tags.html');
+  await page.goto(base+'gradient.html');
+  await page.locator('#gradType button').first().press('ArrowRight');
+  await page.locator('#radialShape .glass-thumb').waitFor({state:'visible'});
+  await page.locator('#radialShape button').last().click();
+  assert.equal(await page.locator('#radialShape button.is-active').getAttribute('data-shape'),'circle');
+  await page.goto(base+'pomodoro.html');
+  await page.locator('.mode-tabs button').first().press('End');
+  assert.equal(await page.locator('.mode-tabs [aria-selected="true"]').getAttribute('data-mode'),'long');
   await page.goto(base+'base64.html');
   await page.locator('#b64Input').fill('5L2g5aW9');
   await page.locator('#b64Form button[type=submit]').click();

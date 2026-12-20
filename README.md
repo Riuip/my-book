@@ -35,7 +35,9 @@ python3 -m http.server 8000
 
 GitHub Pages 从 `main` 的根目录发布：[线上网站](https://riuip.github.io/my-book/)。更改共享资源时同步 HTML 引用版本和 `sw.js` 缓存版本。
 
-首页顶栏由 `assets/css/home-glass.css` 和 `assets/js/home-glass.js` 维护。中央完全透明，折射和色散只作用于圆角和边缘。Chromium 直接采样背景，Safari 和 Firefox 用 Canvas 采样标题与封面。开启降低透明度或高对比度时使用实色。其他页面沿用原有导航。
+全站顶栏和控件由 `assets/css/site-glass.css` 和 `assets/js/site-glass.js` 维护。中央透明，折射和色散集中于边缘。Chromium 直接采样背景，Safari 和 Firefox 在顶栏和拖动滑块上使用 Canvas，普通控件保留透明高光边缘。降低透明度或高对比度模式下使用实色。
+
+`assets/js/glass-switch.js` 为 Base64、番茄钟和渐变工具的分段选择器提供拖动与弹性吸附。点击和键盘操作沿用原生控件，拖动松手时才提交选择。减少动态效果时关闭弹簧动画。
 
 - [简约设计与验收](docs/minimal-design.md)
 - [光学层说明](docs/liquid-optics.md)

@@ -1,0 +1,248 @@
+/* Keep the navigation unclipped
+   for focus rings and the native details menus when JavaScript is off. */
+html.edition:root[data-design] body .nav {
+  --gap: 16px;
+  --top: calc(var(--gap) + env(safe-area-inset-top));
+  top: var(--top);
+  left: calc(var(--gap) + env(safe-area-inset-left));
+  right: calc(var(--gap) + env(safe-area-inset-right));
+  width: auto;
+  max-width: calc(var(--ed-width) + 48px);
+  margin-inline: auto;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 1px 3px #0e14211c, 0 6px 18px -5px #1a2a392a, 0 0 0 .5px #2332501f;
+}
+html.edition:root[data-design] body .nav.nav--hidden {
+  transform: translateY(calc(-100% - var(--top) - 30px));
+}
+html.edition:root:is([data-theme="dark"], [data-birthday="active"]) body .nav {
+  box-shadow: 0 1px 4px #0004, 0 6px 22px -5px #0006, 0 0 0 .5px #0006;
+}
+@media (max-width: 720px) {
+  html.edition:root[data-design] body .nav {
+    --gap: 10px;
+    padding-inline: 16px 8px;
+  }
+}
+
+body .nav-lens, body .nav::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+body .nav-lens canvas {
+  width: 100%;
+  height: 100%;
+  vertical-align: top;
+  /* Antialias the sampled rim. The canvas is empty in the middle. */
+  filter: blur(.7px);
+}
+body .nav::before {
+  content: "";
+  z-index: 1;
+  box-shadow: inset 1.1px .9px .2px #ffffffeb, inset -1px -1px .4px #ffffffbf,
+    inset 0 -2px 4px #334b7135, inset 0 2.25px 4px #0f233b26;
+}
+html:is([data-theme="dark"], [data-birthday="active"]) body .nav::before {
+  box-shadow: inset 1px 1px .5px #fff8, inset -.75px -1px .6px #ffffff52,
+    inset 0 -.5px 3px #ffffff25;
+}
+
+/* Contrast belongs to the glyphs. Keep the glass between them clear. */
+body .nav__inner {
+  position: relative;
+  z-index: 2;
+  --halo: var(--ed-paper);
+  --stroke: 3px;
+}
+body .nav__brand { --stroke: 3.6px; }
+body .nav__inner [data-ink] { --stroke: 1.75px; }
+body .nav__inner [data-ink="light"] { --ed-ink: #fff; --halo: #0c0c12de; --accent: #65b5ff; }
+body .nav__inner [data-ink="dark"] { --ed-ink: #141416; --halo: #ffffffde; --accent: #0067cf; }
+body .nav__inner :is(.nav__brand span, summary span, .ed-nav-about a) {
+  -webkit-text-stroke: var(--stroke) var(--halo);
+  paint-order: stroke fill;
+  text-shadow: 0 0 2px var(--halo), 0 0 3px var(--halo);
+}
+body .nav__inner svg {
+  filter: drop-shadow(0 0 .8px var(--halo)) drop-shadow(0 0 .8px var(--halo))
+    drop-shadow(0 0 .8px var(--halo));
+}
+
+@media print, (forced-colors: active), (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html.edition:root[data-design] body .nav, html.edition:root[data-theme] body .nav {
+    background: var(--ed-paper);
+    outline: 1px solid var(--ed-line);
+    box-shadow: none;
+  }
+  body .nav-lens, body .nav::before { display: none; }
+  body .nav__inner :is(.nav__brand span, summary span, .ed-nav-about a) {
+    -webkit-text-stroke: 0;
+    text-shadow: none;
+  }
+  body .nav__inner svg { filter: none; }
+}
+html[data-birthday="active"] .ed-cover { overflow: hidden; }
+
+/* A clear face with a directional highlight and a fine, cool lower edge. */
+html.edition {
+  --rim: inset 1px 1px .5px #fffffff0, inset -1px -1px .5px #ffffffc4,
+    inset 0 -2px 4px #32507c33, inset 0 2px 4px #15305419;
+  --lift: 0 0 0 .5px #28436424, 0 2px 3px #142d4a10, 0 5px 12px -5px #142d4a24;
+  --shine: inset 1px 1px .6px #fff, inset -.75px -1px .5px #fffd,
+    inset 1px -2px 3px #42c9f25c, inset -1px 2px 4px #9677fa38;
+  --action: #005cc5;
+}
+html.edition:is([data-theme="dark"],[data-birthday="active"]) {
+  --rim: inset 1px 1px .6px #fff7, inset -1px -1px .75px #ffffff40,
+    inset 0 -2px 5px #a1c2f42b, inset 0 2px 4px #ffffff12;
+  --lift: 0 0 0 .5px #0006, 0 2px 4px #0003, 0 6px 14px -5px #0007;
+  --shine: inset 1px 1px .5px #ffffffac, inset -1px -1px .6px #ffffff69,
+    inset 1px -2px 4px #4fc8ff66, inset -1px 2px 5px #9380ff59;
+  --action: #73bdff;
+}
+html.edition:root[data-design] body [data-glass] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: var(--rim), var(--lift);
+  color: var(--ed-ink);
+  border-radius: 999px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: var(--optics, none);
+}
+html.edition:root[data-design] body [data-glass="field"] {
+  border-radius: 15px;
+  box-shadow: var(--rim), 0 0 0 .5px #8294ab55;
+}
+html.edition:root[data-design] body [data-glass]:is(.btn--primary,.btn-pill--primary,.b64-text-button,
+  .grad-btn:not(.grad-btn--ghost),.mc-btn:not(.mc-btn--ghost),.pomo-btn:not(.pomo-btn--ghost),
+  .city-quick,.is-active,[aria-expanded="true"],.mario-button--play,.glass-thumb) {
+  color: var(--action);
+  box-shadow: var(--shine), var(--lift);
+}
+html.edition:root[data-design] body [data-glass]:is(.is-active,.btn--primary,.btn-pill--primary) { font-weight: 600; }
+html.edition:root[data-design] body [data-glass]:is(.b64-text-button,.ed-text-link,.ed-article-back,.pomo-set summary) {
+  padding-inline: 16px;
+}
+html.edition:root[data-design] body .ed-article-back[data-glass] {
+  display: inline-flex; align-items: center; min-height: 40px;
+}
+html.edition:root[data-design] body :is(.copy-btn,.back-to-top,.lightbox__close)[data-glass] {
+  text-shadow: 0 0 2px var(--ed-paper), 0 0 3px var(--ed-paper);
+}
+html.edition:root[data-design] body [data-glass][aria-invalid="true"] { border-color: #dc423c; }
+html.edition:root[data-design] body [data-glass]:focus-visible,
+html.edition:root[data-design] body .search-page__box:focus-within,
+html.edition:root[data-design] body .grad-range:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+html.edition:root[data-design] body [data-glass="button"]:where(:not(.glass-track,.glass-thumb)) {
+  transition: box-shadow .2s, color .2s, scale .36s cubic-bezier(.2,1.65,.4,1), opacity .2s;
+}
+@media (hover:hover) {
+  html.edition:root[data-design] body [data-glass="button"]:where(:not(.glass-track,.glass-thumb,:disabled)):hover {
+    box-shadow: var(--shine), var(--lift);
+    color: var(--action);
+  }
+}
+html.edition:root[data-design] body [data-glass="button"]:where(:not(.glass-track,.glass-thumb,:disabled)):active {
+  scale: .956;
+  transition-duration: .08s;
+}
+html.edition:root[data-design] body .grad-range::-webkit-slider-thumb {
+  background: transparent; box-shadow: var(--shine), var(--lift); border: 1px solid var(--action);
+}
+html.edition:root[data-design] body .grad-range::-moz-range-thumb {
+  background: transparent; box-shadow: var(--shine), var(--lift); border: 1px solid var(--action);
+}
+
+/* The thumb rides above the labels. Its clear middle lets them show through. */
+html.edition:root[data-design] body .glass-track {
+  position: relative;
+  min-inline-size: 0;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  padding: 5px;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--rim), 0 0 0 .5px #8294ab52;
+  cursor: grab;
+}
+html.edition:root[data-design] body .glass-track :is(button,label>span) {
+  color: var(--ed-soft);
+  font-weight: 500;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: color .14s;
+}
+html.edition:root[data-design] body .glass-track :is(button.is-active,input:checked+span) {
+  color: var(--action);
+  text-shadow: .2px 0 currentColor;
+}
+html.edition:root[data-design] body .glass-track .glass-thumb {
+  position: absolute;
+  left: 0;
+  z-index: 1;
+  padding: 0;
+  min-height: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transform-origin: center;
+  box-shadow: var(--shine), 0 0 0 .5px #489cff66, 0 3px 8px -2px #28558340;
+}
+html.edition:root[data-design] body .glass-track.is-dragging .glass-thumb {
+  box-shadow: var(--shine), 0 0 0 .75px #489cff80, 0 5px 14px -2px #28558366;
+}
+html.edition:root[data-design] body .glass-track.is-dragging { cursor: grabbing; }
+
+body .glass-thumb canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: blur(.65px);
+}
+/* Keep the foreground legible on a fixed light weather card and on photographs. */
+html.edition:root[data-design] body .wc-loc__btn[data-glass] {
+  color: #1d1d1f;
+  border-radius: 16px;
+  padding-inline: 10px;
+}
+html.edition:root[data-design] body .wc-loc__region { color: #555963; }
+html.edition:root[data-design] body [data-glass]:is(.grad-preview__sample,.mario-button,.lightbox__close) {
+  text-shadow: 0 0 2px var(--ed-paper), 0 0 3px var(--ed-paper);
+  -webkit-text-stroke: 2px var(--ed-paper);
+  paint-order: stroke fill;
+}
+html.edition:root[data-design] body .lightbox__close[data-glass] { color: white; --ed-paper: #101011; }
+html.edition:root[data-design] body .nav-search__inner[data-glass] { padding-inline: 12px; }
+html.edition:root[data-design] body .nav-search__inner:focus-within { outline: 2px solid var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  html.edition:root[data-design] body [data-glass] { transition: none !important; scale: none !important; }
+}
+@media print, (forced-colors: active), (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html.edition:root[data-design] body [data-glass] {
+    background: var(--ed-paper);
+    color: var(--ed-ink);
+    border: 1px solid currentColor;
+    box-shadow: none !important;
+    backdrop-filter: none;
+  }
+  html.edition:root[data-design] body .glass-track .glass-thumb { display: none; }
+  html.edition:root[data-design] body .glass-track :is(button.is-active,input:checked+span),
+  html.edition:root[data-design] body [data-glass].is-active {
+    background: var(--ed-ink); color: var(--ed-paper); outline: 2px solid Highlight;
+  }
+}
